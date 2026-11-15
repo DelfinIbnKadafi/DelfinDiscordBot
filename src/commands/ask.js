@@ -2,6 +2,8 @@ const { SlashCommandBuilder } = require("discord.js");
 const request = require("../ai/request");
 const { splitMessage } = require("../tools/split");
 const { makeTable } = require("../tools/table");
+const fs = require("fs/promises");
+const path = require("path");
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -15,6 +17,27 @@ module.exports = {
     ),
 
   async execute(interaction) {
+
+    // get user id, and store it into users.json
+    const userid = interaction.user.id;
+    try {
+      const filePath = path.join(__dirname, "../../data/users.json");
+      const rawData = await fs.readFile(filePath, "utf8");
+      const usersdata = JSON.parse(rawData);
+
+      if (!Object.hasOwn(usersdata, userid)) {
+        usersdata[userid] = {
+            max_memory_ai: 3
+        };
+      }
+
+      await fs.writeFile(filePath, JSON.stringify(usersdata, null, 2), "utf8");
+    } catch(error) {
+      console.log("Failed to check user data\nContinuing without store data...");
+    }
+
+    
+
     const prompt = interaction.options.getString("prompt");
     const response = await request(prompt);
     const answer = response.choices[0].message.content;
