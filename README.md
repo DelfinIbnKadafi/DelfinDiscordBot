@@ -35,4 +35,5 @@ MIT License
 ## Docs
 
 Privacy Policy : https://discord-bot.delfin.my.id/privacy-policy/
+
 Terms of Service : https://discord-bot.delfin.my.id/terms-of-service/
