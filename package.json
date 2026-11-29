@@ -21,6 +21,7 @@
   "scripts": {
     "start": "node src/main.js",
     "deploy": "node src/commands/deploy.js",
+    "undeploy": "node src/commands/deploy.js undeploy",
     "test": "node test/main.js"
   },
   "dependencies": {

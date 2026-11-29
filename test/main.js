@@ -21,7 +21,7 @@ async function run() {
   assert.equal(promptOption.description, 'The question you want to ask');
   assert.equal(promptOption.required, true);
 
-  const { splitMessage } = client.commands.get('ask');
+  const { splitMessage } = require('../src/tools/split');
   const longAnswer = 'a'.repeat(2001);
   const chunks = splitMessage(longAnswer);
   assert.deepEqual(chunks.map(chunk => chunk.length), [2000, 1]);
@@ -33,6 +33,26 @@ async function run() {
   assert.equal(emojiChunks[0].length, 1999);
   assert.equal(emojiChunks.join(''), emojiAnswer);
   assert.equal(client.listenerCount('interactionCreate'), 1);
+
+  const { undeployCommands } = require('../src/commands/deploy');
+  assert.equal(typeof undeployCommands, 'function');
+
+  const memory = require('../src/ai/memory');
+  assert.equal(typeof memory.getHistory, 'function');
+  assert.equal(typeof memory.addExchange, 'function');
+  assert.equal(typeof memory.clearMemory, 'function');
+
+  const testUserId = 'memory-test-user';
+  await memory.clearMemory(testUserId);
+  await memory.addExchange(testUserId, 'Pertanyaan 1', 'Jawaban 1');
+  await memory.addExchange(testUserId, 'Pertanyaan 2', 'Jawaban 2');
+  await memory.addExchange(testUserId, 'Pertanyaan 3', 'Jawaban 3');
+  await memory.addExchange(testUserId, 'Pertanyaan 4', 'Jawaban 4');
+
+  const history = await memory.getHistory(testUserId);
+  assert.equal(history.length, 6);
+  assert.deepEqual(history[0], { role: 'user', content: 'Pertanyaan 2' });
+  await memory.clearMemory(testUserId);
 }
 
 run().catch((error) => {

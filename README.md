@@ -18,6 +18,7 @@ Delfin Discord Bot is a official Delfin's bot discord.
 1. Install dependencies with `npm install`.
 2. Copy `.env.example` to `.env` and set all environment variables.
 3. Deploy all commands before start the bot if it the first time.
+   Run `npm run deploy` to deploy commands or `npm run undeploy` to remove all globally deployed commands.
 4. Edit `config.json` to edit bot configuration.
 5. Start the bot with `npm start`.
 

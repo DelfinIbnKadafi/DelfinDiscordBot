@@ -1,5 +1,6 @@
 const { SlashCommandBuilder } = require("discord.js");
 const request = require("../ai/request");
+const { getHistory, addExchange } = require("../ai/memory");
 const { splitMessage } = require("../tools/split");
 const { makeTable } = require("../tools/table");
 const fs = require("fs/promises");
@@ -36,15 +37,18 @@ module.exports = {
       console.log("Failed to check user data\nContinuing without store data...");
     }
 
-    
-
     const prompt = interaction.options.getString("prompt");
-    const response = await request(prompt);
+    await interaction.deferReply();
+
+    const history = await getHistory(userid);
+    const response = await request(prompt, history);
     const answer = response.choices[0].message.content;
 
     if (typeof answer !== "string" || answer.length === 0) {
       throw new Error("The AI response did not contain any text.");
     }
+
+    await addExchange(userid, prompt, answer);
 
     const messages = makeTable(answer);
     let firstMessage = true;
@@ -56,7 +60,7 @@ module.exports = {
 
       for (const payload of payloads) {
         if (firstMessage) {
-          await interaction.reply(payload);
+          await interaction.editReply(payload);
           firstMessage = false;
         } else {
           await interaction.followUp(payload);

@@ -38,13 +38,33 @@ async function checkCommands() {
   console.log(deployedCommands.map(command => command.name));
 }
 
+// Remove every global slash command registered for the bot's application.
+async function undeployCommands() {
+  console.log("Undeploying global slash commands...");
+
+  await createRest().put(
+    Routes.applicationCommands(process.env.CLIENT_ID),
+    { body: [] }
+  );
+
+  console.log("Successfully undeployed all global slash commands!");
+}
+
 if (require.main === module) {
-  deployCommands()
+  const action = process.argv[2];
+  const operation = action === "undeploy" || action === "undeploy-all"
+    ? undeployCommands()
+    : deployCommands();
+
+  operation
     .then(checkCommands)
     .catch(error => {
-      console.error("Failed to deploy slash commands:", error);
+      const actionName = action === "undeploy" || action === "undeploy-all"
+        ? "undeploy"
+        : "deploy";
+      console.error(`Failed to ${actionName} slash commands:`, error);
       process.exitCode = 1;
     });
 }
 
-module.exports = { deployCommands, checkCommands };
+module.exports = { deployCommands, undeployCommands, checkCommands };
